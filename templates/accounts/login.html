@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Sign in · ChatSphere{% endblock %}
+{% block content %}
+<main class="auth auth-screen">
+  <div class="auth-split">
+  <section class="auth-card">
+    {% include 'includes/auth_controls.html' %}
+    <div class="auth-content">
+    <a class="auth-brand" href="{% url 'core:home' %}"><span class="auth-brand-icon"><i data-lucide="message-circle" aria-hidden="true"></i></span><span>ChatSphere<span class="auth-brand-dot">.</span></span></a>
+    <div class="auth-intro"><span class="auth-eyebrow">WELCOME BACK</span><h1>Good to see you again.</h1><p>Your conversations are right where you left them.</p></div>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% elif request.POST.next %}<input type="hidden" name="next" value="{{ request.POST.next }}">{% endif %}
+      {{ form.non_field_errors }}
+      <div class="auth-field"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}{{ form.username.errors }}</div>
+      <div class="auth-field"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}{{ form.password.errors }}</div>
+      <label class="auth-remember">{{ form.remember_me }} <span>Remember me</span></label>
+      <button class="button auth-submit" type="submit">Sign in <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+    </form>
+    <p class="auth-switch"><a href="{% url 'accounts:otp_login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Sign in with email OTP</a></p>
+    <p class="auth-switch">New to ChatSphere? <a href="{% url 'accounts:register' %}" data-auth-switch>Create an account</a></p>
+    </div>
+  </section>
+  {% include 'includes/auth_visual.html' with image_path='images/pexels-cottonbro-7342998.jpg' visual_title='Your people, just a message away.' visual_text='Pick up the conversation wherever you left off.' %}
+  </div>
+</main>
+{% endblock %}

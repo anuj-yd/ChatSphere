@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Profile · ChatSphere{% endblock %}
+{% block content %}
+<main class="page profile-page">
+  <a class="profile-back" href="{% url 'chat:dashboard' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to chats</a>
+
+  <section class="profile-card" aria-labelledby="profile-name">
+    <div class="profile-hero">
+      <div class="profile-topline">
+        <span class="profile-kicker">{% if public and profile.user != request.user %}CHATSPHERE PROFILE{% else %}YOUR LITTLE CORNER{% endif %}</span>
+        <span class="profile-badge"><i data-lucide="message-circle" aria-hidden="true"></i> ChatSphere.</span>
+      </div>
+      <div class="profile-identity">
+        <div class="profile-avatar-frame">{% include 'includes/avatar.html' with user_obj=profile.user %}</div>
+        <div class="profile-name-block">
+          <h1 id="profile-name">{{ profile.display_name|default:profile.user.username }}</h1>
+          <p class="profile-username">@{{ profile.user.username }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-content-grid">
+      <div class="profile-about">
+        <div class="profile-section-label"><i data-lucide="quote" aria-hidden="true"></i><h2>A little about me</h2></div>
+        <p>{{ profile.bio|default:'No bio yet.'|linebreaksbr }}</p>
+      </div>
+      <div class="profile-details">
+        <div class="profile-detail-icon"><i data-lucide="calendar-days" aria-hidden="true"></i></div>
+        <div><span>Here since</span><strong>{{ profile.user.date_joined|date:'F Y' }}</strong></div>
+      </div>
+    </div>
+
+    {% if not public or profile.user == request.user %}
+    <div class="profile-actions">
+      <a class="button profile-edit" href="{% url 'accounts:edit_profile' %}"><i data-lucide="pencil" aria-hidden="true"></i> Edit profile</a>
+      <a class="button profile-password" href="{% url 'accounts:change_password' %}"><i data-lucide="key-round" aria-hidden="true"></i> Change password</a>
+    </div>
+    {% else %}
+    <form class="profile-actions" method="post" action="{% url 'chat:start_private' profile.user.id %}">
+      {% csrf_token %}<button class="button profile-edit"><i data-lucide="message-circle" aria-hidden="true"></i> Send a message</button>
+    </form>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

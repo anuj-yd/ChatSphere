@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if password_form %}
+<main class="auth">
+  <section>
+    <h1>Change password</h1>
+    <form method="post">
+      {% csrf_token %}{{ form.non_field_errors }}
+      {% for field in form %}<label>{{ field.label }}{{ field }}{{ field.errors }}</label>{% endfor %}
+      <button class="button">Save changes</button>
+    </form>
+    <a href="{% url 'accounts:profile' %}">Back to profile</a>
+  </section>
+</main>
+{% else %}
+<main class="page profile-edit-page">
+  <a class="profile-back" href="{% url 'accounts:profile' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to profile</a>
+  <section class="profile-edit-card" aria-labelledby="edit-profile-heading">
+    <div class="profile-edit-heading">
+      <span class="profile-kicker">YOUR ACCOUNT</span>
+      <h1 id="edit-profile-heading">Make it yours.</h1>
+      <p>Update the details your people see on ChatSphere.</p>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="profile-edit-form">
+      {% csrf_token %}{{ form.non_field_errors }}
+      <div class="profile-photo-section">
+        <div class="profile-photo-preview" id="profile-photo-preview">{% include 'includes/avatar.html' with user_obj=request.user %}</div>
+        <div class="profile-photo-details">
+          <h2>Profile photo</h2>
+          <p>Choose a JPEG, PNG, or WebP image up to 2 MB.</p>
+          <div class="profile-file-control">{{ form.avatar }}</div>
+          {{ form.avatar.errors }}
+        </div>
+      </div>
+      <div class="profile-fields">
+        <div class="profile-field">
+          <label for="{{ form.display_name.id_for_label }}">Display name</label>
+          {{ form.display_name }}{{ form.display_name.errors }}
+          <small>This is how your name appears in conversations.</small>
+        </div>
+        <div class="profile-field">
+          <label for="{{ form.bio.id_for_label }}">About you <span>Optional</span></label>
+          {{ form.bio }}{{ form.bio.errors }}
+          <small>A little introduction, in 300 characters or fewer.</small>
+        </div>
+      </div>
+      <div class="profile-edit-actions">
+        <a class="button profile-cancel" href="{% url 'accounts:profile' %}">Cancel</a>
+        <button class="button profile-save" type="submit"><i data-lucide="check" aria-hidden="true"></i> Save changes</button>
+      </div>
+    </form>
+  </section>
+</main>
+{% endif %}
+{% endblock %}

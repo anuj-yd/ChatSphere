@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Sign in with email · ChatSphere{% endblock %}
+{% block extra_head %}<script defer src="{% static 'js/otp.js' %}"></script>{% endblock %}
+{% block content %}
+<main class="auth auth-screen">
+  <div class="auth-split">
+  <section class="auth-card">
+    {% include 'includes/auth_controls.html' %}
+    <div class="auth-content">
+    <a class="auth-brand" href="{% url 'core:home' %}"><span class="auth-brand-icon"><i data-lucide="message-circle" aria-hidden="true"></i></span><span>ChatSphere<span class="auth-brand-dot">.</span></span></a>
+    <div class="auth-intro"><span class="auth-eyebrow">WELCOME BACK</span><h1>Sign in with a code.</h1><p>We’ll email a one-time code to your registered email address.</p></div>
+    <form method="post" class="auth-form" data-otp-form data-otp-purpose="login" data-otp-url="{% url 'accounts:request_otp' %}">
+      {% csrf_token %}
+      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% elif request.POST.next %}<input type="hidden" name="next" value="{{ request.POST.next }}">{% endif %}
+      {% if error %}<p class="otp-error" role="alert">{{ error }}</p>{% endif %}
+      <div class="auth-field"><label for="id_email">Email</label><div class="otp-email-field"><input id="id_email" name="email" type="email" value="{{ email }}" autocomplete="email" required><button type="button" class="otp-request" data-otp-request>Get OTP</button></div><small class="otp-status" data-otp-status role="status" aria-live="polite">The code is valid for 2 minutes.</small></div>
+      <div class="auth-field"><label for="id_otp">Email verification code</label><input id="id_otp" name="otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+      <label class="auth-remember"><input type="checkbox" name="remember_me"> <span>Remember me</span></label>
+      <button class="button auth-submit" type="submit">Verify and sign in <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+    </form>
+    <p class="auth-switch"><a href="{% url 'accounts:login' %}">Sign in with password</a></p>
+    </div>
+  </section>
+  {% include 'includes/auth_visual.html' with image_path='images/pexels-cottonbro-7342998.jpg' visual_title='Your people, just a message away.' visual_text='Pick up the conversation wherever you left off.' %}
+  </div>
+</main>
+{% endblock %}
