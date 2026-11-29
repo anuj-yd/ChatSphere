@@ -1,0 +1,24 @@
+<nav class="rail">
+  <a class="brand" href="{% url 'chat:dashboard' %}" aria-label="ChatSphere home"><i data-lucide="message-square"></i></a
+  ><a href="{% url 'chat:dashboard' %}" title="Chats" data-sidebar-chats
+    ><i data-lucide="messages-square"></i></a
+  ><a href="{% url 'chat:call_history' %}" title="Calls" aria-label="Calls" data-sidebar-calls><i data-lucide="phone"></i></a
+  ><a href="{% url 'chat:scheduled_messages' %}" title="Scheduled messages" aria-label="Scheduled messages" data-sidebar-scheduled><i data-lucide="calendar-clock"></i></a
+  ><a href="{% url 'chat:discover' %}" title="Discover"
+    ><i data-lucide="compass"></i></a
+  ><a href="{% url 'accounts:profile' %}" title="Profile"
+    ><i data-lucide="user-round"></i
+  ></a>
+  <form action="{% url 'core:theme' %}" method="post">
+    {% csrf_token %}<input
+      type="hidden"
+      name="next"
+      value="{{ request.path }}"
+    /><button title="Toggle theme"><i data-lucide="moon"></i></button>
+  </form>
+  <form action="{% url 'accounts:logout' %}" method="post">
+    {% csrf_token %}<button title="Log out">
+      <i data-lucide="log-out"></i>
+    </button>
+  </form>
+</nav>

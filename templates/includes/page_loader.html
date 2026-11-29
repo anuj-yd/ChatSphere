@@ -1,0 +1,8 @@
+<div class="page-loader" id="page-loader" role="status" aria-live="polite" hidden>
+  <div class="page-loader-card">
+    {% include 'includes/loader.html' with loader_size='hourglass-large' %}
+    <strong class="page-loader-brand">ChatSphere.</strong>
+    <span id="page-loader-message">Getting things ready...</span>
+  </div>
+</div>
+<template id="hourglass-template">{% include 'includes/loader.html' with loader_size='hourglass-small' %}</template>

@@ -1,0 +1,32 @@
+<main class="error-page error-page-{{ code }}">
+  <div class="error-shell">
+    <div class="error-copy">
+      <a class="auth-brand error-brand" href="/"><span class="auth-brand-icon" aria-hidden="true"><i data-lucide="message-circle"></i></span><span>ChatSphere<span class="auth-brand-dot">.</span></span></a>
+      <span class="error-label">ERROR {{ code }}</span>
+      <h1>{{ heading }}</h1>
+      <p>{{ description }}</p>
+      <a class="button error-home" href="/">Back to home <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="error-art" aria-hidden="true">
+      <span class="error-art-number">{{ code }}</span>
+      <div class="error-face-container">
+        {# Face animation adapted from Uiverse.io by preet_7613. #}
+        <svg class="error-face" viewBox="0 0 320 380" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="25">
+            <g class="error-face-eyes" transform="translate(0,15)">
+              <g transform="translate(15,0)"><polyline class="error-face-lid" points="37,0 0,120 75,120"></polyline><polyline class="error-face-pupil" points="55,120 55,155" stroke-dasharray="35 35"></polyline></g>
+              <g transform="translate(230,0)"><polyline class="error-face-lid" points="37,0 0,120 75,120"></polyline><polyline class="error-face-pupil" points="55,120 55,155" stroke-dasharray="35 35"></polyline></g>
+            </g>
+            <rect class="error-face-nose" x="132.5" y="112.5" width="55" height="155" rx="4" ry="4"></rect>
+            <g transform="translate(65,334)" stroke-dasharray="102 102">
+              {% if code == '404' %}<path class="error-face-mouth-left" d="M 0 20 C 20 30 50 35 95 35"></path><path class="error-face-mouth-right" d="M 95 35 C 140 35 170 30 190 20"></path>
+              {% elif code == '403' %}<path class="error-face-mouth-left" d="M 0 20 C 30 20 60 20 95 20"></path><path class="error-face-mouth-right" d="M 95 20 C 130 20 160 20 190 20"></path>
+              {% else %}<path class="error-face-mouth-left" d="M 0 30 C 0 30 40 0 95 0"></path><path class="error-face-mouth-right" d="M 95 0 C 150 0 190 30 190 30"></path>{% endif %}
+            </g>
+          </g>
+        </svg>
+      </div>
+      <span class="error-art-caption">{% if code == '404' %}A LITTLE OFF THE MAP{% elif code == '403' %}ACCESS RESTRICTED{% elif code == '400' %}LET’S TRY THAT AGAIN{% else %}WE HIT A SNAG{% endif %}</span>
+    </div>
+  </div>
+</main>

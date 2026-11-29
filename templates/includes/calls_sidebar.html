@@ -1,0 +1,14 @@
+<aside class="sidebar calls-sidebar" data-calls-sidebar>
+  <div class="side-heading"><h2>Calls</h2><a class="icon-button" href="{% url 'chat:discover' %}" aria-label="Find someone to call" title="Find someone to call"><i data-lucide="phone-call"></i></a></div>
+  <form class="calls-search" method="get" action="{% url 'chat:call_history' %}" role="search"><label class="visually-hidden" for="calls-query">Search call history</label><input id="calls-query" type="search" name="q" value="{{ query }}" placeholder="Search name or username"><button type="submit" aria-label="Search"><i data-lucide="search"></i></button></form>
+  <h3>Favourites</h3>
+  <div class="calls-favorites">{% for favorite in favorites %}<a class="call-favorite" href="{% url 'chat:conversation' favorite.conversation.id %}">{% include 'includes/avatar.html' with user_obj=favorite.other %}<span>{{ favorite.other.profile.display_name|default:favorite.other.username }}</span></a>{% empty %}<p class="calls-hint">Favourite a private chat to find it here.</p>{% endfor %}</div>
+  <h3>Recent</h3>
+  <div class="calls-list">
+    {% for entry in entries %}<div class="call-history-item" data-call-name="{{ entry.name }} {{ entry.other.username }}" data-call-id="{{ entry.call.id }}">
+      <a class="calls-row" href="{% url 'chat:conversation' entry.call.conversation_id %}">{% include 'includes/avatar.html' with user_obj=entry.other %}<span class="calls-row-copy"><strong>{{ entry.name }}</strong><small class="{% if entry.details.missed %}call-missed{% endif %}"><span aria-hidden="true">{% if entry.details.outgoing %}↗{% else %}↙{% endif %}</span> {{ entry.details.label }} · {% if entry.call.kind == 'video' %}Video{% else %}Voice{% endif %}</small></span><time datetime="{{ entry.call.created_at|date:'c' }}">{{ entry.call.created_at|date:'M j, g:i A' }}</time></a>
+      {% if entry.call.status == 'ended' %}<details class="call-history-menu"><summary aria-label="Call log actions" title="Call log actions"><i data-lucide="chevron-down" aria-hidden="true"></i></summary><div class="call-history-menu-list"><form method="post" action="{% url 'chat:delete_call_log' entry.call.id %}" data-delete-call-log>{% csrf_token %}<button type="submit"><i data-lucide="trash-2" aria-hidden="true"></i> Delete</button></form></div></details>{% endif %}
+    </div>{% empty %}<p class="calls-hint">{% if query %}No calls match your search.{% else %}Your recent calls will appear here.{% endif %}</p>{% endfor %}
+    <p class="calls-hint" data-calls-no-results hidden>No calls match your search.</p><p class="calls-hint" data-call-delete-error role="status" aria-live="polite"></p>
+  </div>
+</aside>

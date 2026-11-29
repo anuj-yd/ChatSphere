@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="{{ request.COOKIES.theme|default:'light' }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% block title %}ChatSphere — Connect Naturally{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/retro.css' %}?v=chat-search-56" />
+    <link rel="stylesheet" href="{% static 'css/chat-pattern.css' %}?v=5" />
+    <link rel="stylesheet" href="{% static 'css/loader.css' %}" />
+    <script defer src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="{% static 'js/main.js' %}?v=5"></script>
+    <script defer src="{% static 'js/loader.js' %}"></script>
+    {% if request.user.is_authenticated %}<script defer src="{% static 'js/calls.js' %}?v=1"></script>{% endif %}
+    {% if request.user.is_authenticated %}<script defer src="{% static 'js/presence.js' %}?v=1"></script>{% endif %}
+    <script type="module" src="{% static 'js/motion.js' %}?v=2"></script>
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    {% include 'includes/page_loader.html' %}{% include 'includes/alerts.html' %}{% block content %}{% endblock %}{% if request.user.is_authenticated %}{% include 'includes/call_ui.html' %}{% endif %}
+  </body>
+</html>

@@ -1,0 +1,11 @@
+<form id="call-csrf" hidden>{% csrf_token %}</form>
+<aside id="incoming-call" class="incoming-call" role="status" aria-live="polite" hidden>
+  <div><strong id="incoming-call-title">Incoming call</strong><small id="incoming-call-kind"></small></div>
+  <button type="button" id="incoming-answer">Answer</button><button type="button" id="incoming-decline">Decline</button>
+</aside>
+<dialog id="call-dialog" class="call-dialog" aria-labelledby="call-heading">
+  <div class="call-dialog-heading"><div><h2 id="call-heading">Call</h2><p id="call-status" role="status" aria-live="polite"></p></div></div>
+  <div class="call-video-area" id="call-video-area" hidden><video id="remote-video" autoplay playsinline></video><video id="local-video" autoplay playsinline muted></video></div>
+  <audio id="remote-audio" autoplay></audio>
+  <div class="call-controls"><button type="button" id="call-play" hidden>Enable sound</button><button type="button" id="call-mute" aria-pressed="false">Mute</button><button type="button" id="call-camera" aria-pressed="false" hidden>Turn camera off</button><button type="button" id="call-end">End call</button></div>
+</dialog>

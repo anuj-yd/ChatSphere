@@ -1,0 +1,7 @@
+<div class="auth-controls">
+  <form action="{% url 'core:theme' %}" method="post">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="auth-theme" aria-label="{% if request.COOKIES.theme == 'dark' %}Switch to light mode{% else %}Switch to dark mode{% endif %}" title="{% if request.COOKIES.theme == 'dark' %}Switch to light mode{% else %}Switch to dark mode{% endif %}"><i data-lucide="{% if request.COOKIES.theme == 'dark' %}sun{% else %}moon{% endif %}" aria-hidden="true"></i></button>
+  </form>
+  <a class="auth-home" href="{% url 'core:home' %}" aria-label="Back to home" title="Back to home"><i data-lucide="house" aria-hidden="true"></i></a>
+</div>

@@ -1,0 +1,10 @@
+<aside class="sidebar scheduled-sidebar" data-scheduled-sidebar>
+  <div class="side-heading"><h2>Scheduled</h2><a class="icon-button" href="{% url 'chat:discover' %}" title="Start a conversation" aria-label="Start a conversation"><i data-lucide="square-pen"></i></a></div>
+  <p class="scheduled-intro">Messages waiting to be sent, and any that could not be delivered.</p>
+  {% for item in scheduled_entries %}<article class="scheduled-card">
+    <a href="{% url 'chat:conversation' item.conversation_id %}"><strong>{% if item.conversation.name %}{{ item.conversation.name }}{% else %}{% for member in item.conversation.memberships.all %}{% if member.user != request.user %}{{ member.user.profile.display_name|default:member.user.username }}{% endif %}{% endfor %}{% endif %}</strong></a>
+    <p>{{ item.content|truncatechars:160 }}</p>
+    <time datetime="{{ item.send_at|date:'c' }}" data-scheduled-time>{{ item.send_at|date:'M j, Y, g:i A' }}</time>
+    {% if item.status == 'pending' %}<form method="post" action="{% url 'chat:cancel_scheduled_message' item.id %}" data-cancel-scheduled>{% csrf_token %}<button type="submit">Cancel</button></form>{% else %}<p class="scheduled-failure">Not sent: {{ item.failure_reason }}</p>{% endif %}
+  </article>{% empty %}<p class="calls-hint">No scheduled messages yet. Open a chat and use the schedule button.</p>{% endfor %}
+</aside>

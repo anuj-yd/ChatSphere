@@ -1,0 +1,6 @@
+{% if user_obj.profile.avatar %}<img
+  class="avatar"
+  src="{{ user_obj.profile.avatar.url }}"
+  alt="{{ user_obj.username }}"
+/>{% else %}<span class="avatar initials">{{ user_obj.profile.initials }}</span
+>{% endif %}

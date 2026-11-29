@@ -1,0 +1,30 @@
+<aside class="sidebar">
+  <div class="side-heading">
+    <div><h2>Chats</h2></div>
+    <a
+      class="icon-button"
+      href="{% url 'chat:discover' %}"
+      title="New conversation"
+      ><i data-lucide="square-pen"></i
+    ></a>
+  </div>
+  <label class="sidebar-search"><span class="visually-hidden">Search conversations</span><input type="search" id="conversation-search" placeholder="Search conversations..."></label>
+  <a class="new-group" href="{% url 'chat:create_group' %}"
+    ><i data-lucide="users-round"></i> New group</a
+  >
+  <nav class="conversation-list">
+    {% for item in conversations %}<a
+      href="{% url 'chat:conversation' item.id %}"
+      class="conversation-item {% if active.id == item.id %}selected{% endif %}" data-conversation-id="{{ item.id }}"
+      >{% if item.conversation_type == 'GROUP' %}{% if item.icon %}<img class="avatar" src="{% url 'chat:group_icon' item.id %}" alt="">{% else %}<span class="avatar initials">{{ item.name|slice:':1'|upper }}</span>{% endif %}{% else %}{% for member in item.memberships.all %}{% if member.user != request.user %}{% include 'includes/avatar.html' with user_obj=member.user %}{% endif %}{% endfor %}{% endif %}<span class="conversation-copy"
+        ><strong
+          >{% if item.name %}{{ item.name }}{% else %}{% for member in item.memberships.all %}{% if member.user != request.user %}{{ member.user.profile.display_name|default:member.user.username }}{% endif %}{% endfor %}{% endif %}{% for member in item.memberships.all %}{% if member.user == request.user and member.is_favorite %} ★{% endif %}{% endfor %}</strong
+        ><small class="conversation-preview"
+          ><span class="preview-receipt receipt" hidden aria-label="Message status"></span><span class="preview-text">{% with latest=item.visible_messages|last %}{% if latest %}{% if latest.is_deleted %}This message was deleted.{% elif latest.content %}{{ latest.content|truncatechars:34 }}{% else %}Attachment{% endif %}{% else %}No messages yet.{% endif %}{% endwith %}</span></small
+        ></span
+      ></a
+    >{% empty %}
+    <p class="empty">No messages yet. Say hello!</p>
+    {% endfor %}
+  </nav>
+</aside>
