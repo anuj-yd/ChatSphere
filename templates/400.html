@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}Invalid request · ChatSphere{% endblock %}{% block content %}
+{% include 'includes/error_page.html' with code='400' heading='That didn’t look quite right.' description='We couldn’t understand that request. Check the address or try again from the home page.' %}
+{% endblock %}

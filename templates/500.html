@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}Something went wrong · ChatSphere{% endblock %}{% block content %}
+{% include 'includes/error_page.html' with code='500' heading='We hit a little snag.' description='Something went wrong on our side. Please try again in a moment.' %}
+{% endblock %}

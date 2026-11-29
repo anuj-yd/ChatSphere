@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}Access denied · ChatSphere{% endblock %}{% block content %}
+{% include 'includes/error_page.html' with code='403' heading='This space is off limits.' description='You don’t have permission to view this page. If you think you should, ask the person who manages it.' %}
+{% endblock %}

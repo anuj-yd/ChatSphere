@@ -1,0 +1,83 @@
+{% extends 'base.html' %}{% load static %}
+{% block extra_head %}<script defer src="{% static 'js/landing-video.js' %}"></script><script defer src="{% static 'js/landing-animations.js' %}?v=4"></script>{% endblock %}
+{% block content %}
+<main class="landing-page">
+  <div class="landing-top">
+  <div class="landing-video-background" aria-hidden="true"><video id="landing-video" muted loop playsinline preload="none" data-src="{% static 'vedio/hero.mp4' %}"></video></div>
+  <nav class="landing-nav" aria-label="Main navigation">
+    <a class="auth-brand" href="{% url 'core:home' %}"><span class="auth-brand-icon"><i data-lucide="message-circle" aria-hidden="true"></i></span><span>ChatSphere<span class="auth-brand-dot">.</span></span></a>
+    <div class="landing-nav-actions"><a class="landing-nav-link landing-features-link" href="#features">Explore features</a><a class="landing-nav-link landing-features-link" href="#contact">Contact</a><a class="landing-nav-link" href="{% url 'accounts:login' %}">Sign in <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+  </nav>
+  <section class="landing-hero">
+    <div class="landing-copy">
+      <span class="auth-eyebrow">A LITTLE CLOSER, EVERY DAY</span>
+      <h1>Good conversations<br><span>start here.</span></h1>
+      <p>Stay close to your people, share the little moments, and pick up right where you left off.</p>
+      <div class="landing-actions"><a class="button landing-start" href="{% url 'accounts:register' %}">Get started <i data-lucide="arrow-right" aria-hidden="true"></i></a><a class="landing-login" href="{% url 'accounts:login' %}">I already have an account</a></div>
+      <div class="landing-note"><i data-lucide="message-circle-heart" aria-hidden="true"></i> Your people. Your conversations.</div>
+    </div>
+    <div class="landing-art" aria-hidden="true">
+      <div class="landing-art-caption"><span class="landing-art-dot"></span> A LITTLE HELLO GOES A LONG WAY</div>
+      <div class="landing-art-window"><div class="landing-art-header"><span class="landing-art-avatar">C</span><div><strong>ChatSphere</strong><small>A space to catch up</small></div><span class="landing-art-more">···</span></div><div class="landing-art-messages"><div class="landing-art-received">Hey! How's your day going?</div><div class="landing-art-sent">Better now that you're here.</div></div><div class="landing-art-composer">Say something nice... <span>↗</span></div></div>
+      <div class="landing-art-sticker"><i data-lucide="sparkles"></i></div>
+    </div>
+  </section>
+  </div>
+  <section class="landing-features" id="features" aria-labelledby="features-title">
+    <div class="landing-section-heading"><div><span class="landing-section-kicker">MADE FOR YOUR EVERYDAY</span><h2 id="features-title">More ways to <span>stay close.</span></h2></div><p>From a quick hello to a long catch-up, everything you need for a good conversation is right here.</p></div>
+    <div class="landing-feature-grid">
+      <article class="landing-feature landing-feature-chat"><span class="landing-feature-icon"><i data-lucide="messages-square" aria-hidden="true"></i></span><span class="landing-feature-number">01 / CHAT</span><h3>Keep the conversation going.</h3><p>Chat one-to-one or bring everyone together in a group. Reply, react, pin, and find the messages that matter.</p><div class="landing-feature-chips"><span>Private chats</span><span>Groups</span><span>Reactions</span></div></article>
+      <article class="landing-feature landing-feature-call"><span class="landing-feature-icon"><i data-lucide="video" aria-hidden="true"></i></span><span class="landing-feature-number">02 / CALL</span><h3>Hear it. See it. Share it.</h3><p>When a message isn’t enough, start a voice or video call right from your private chat.</p><div class="landing-feature-chips"><span>Voice</span><span>Video</span><span>Call history</span></div></article>
+      <article class="landing-feature landing-feature-share"><span class="landing-feature-icon"><i data-lucide="audio-lines" aria-hidden="true"></i></span><span class="landing-feature-number">03 / SHARE</span><h3>Say it your way.</h3><p>Share a photo or send a voice message when words on a screen don’t quite capture the moment.</p><div class="landing-feature-chips"><span>Photos</span><span>Voice messages</span></div></article>
+      <article class="landing-feature landing-feature-plan"><span class="landing-feature-icon"><i data-lucide="calendar-clock" aria-hidden="true"></i></span><span class="landing-feature-number">04 / PLAN AHEAD</span><h3>Send a little later.</h3><p>Have something to say at just the right time? Write it now and schedule your message for later.</p><div class="landing-feature-chips"><span>Schedule</span><span>Manage messages</span></div></article>
+    </div>
+  </section>
+  <section class="landing-schedule" id="scheduled-messages" aria-labelledby="schedule-feature-title">
+    <div class="landing-schedule-copy">
+      <span class="landing-section-kicker"><i data-lucide="calendar-clock" aria-hidden="true"></i> A LITTLE SOMETHING FOR LATER</span>
+      <h2 id="schedule-feature-title">The right words,<br><span>at the right time.</span></h2>
+      <p>Remember the birthday. Send a morning hello. Share a thought when the moment is right. Write your message now and choose when you’d like it sent.</p>
+      <ol class="landing-schedule-steps">
+        <li><span>01</span><div><strong>Write your message</strong><p>Open a conversation and type the text you want to send.</p></div></li>
+        <li><span>02</span><div><strong>Pick your moment</strong><p>Tap the calendar-clock button and choose a future date and time in your device’s time zone.</p></div></li>
+        <li><span>03</span><div><strong>Stay in control</strong><p>Find pending messages using the scheduled icon in the sidebar. You can cancel them before they’re sent.</p></div></li>
+      </ol>
+      <p class="landing-schedule-note"><i data-lucide="info" aria-hidden="true"></i> Scheduling currently supports text messages.</p>
+      <a class="landing-story-link" href="{% url 'accounts:register' %}">Start a conversation <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="landing-schedule-demo" aria-hidden="true">
+      <div class="schedule-demo-header"><span class="schedule-demo-icon"><i data-lucide="calendar-clock"></i></span><div><strong>Scheduled message</strong><small>A little hello for later</small></div><i data-lucide="sparkles"></i></div>
+      <div class="schedule-demo-body"><div class="schedule-demo-label">YOUR MESSAGE</div><div class="schedule-demo-message">Good morning! Hope today brings you something wonderful. ☀️</div><div class="schedule-demo-label">SEND AT</div><div class="schedule-demo-time"><span class="schedule-demo-time-icon"><i data-lucide="clock-3"></i></span><div><strong>Tomorrow morning</strong><small>At the time you choose</small></div><i data-lucide="check-circle-2"></i></div></div>
+      <div class="schedule-demo-footer"><i data-lucide="calendar-check-2"></i> Ready for the right moment</div>
+      <div class="schedule-demo-sticker"><i data-lucide="send"></i></div>
+    </div>
+  </section>
+  <section class="landing-how" aria-labelledby="how-title">
+    <div class="landing-section-heading"><div><span class="landing-section-kicker">SIMPLE FROM THE START</span><h2 id="how-title">A few steps to <span>hello.</span></h2></div><p>Get set up, find someone you know, and make a little space for the conversations that matter.</p></div>
+    <div class="landing-steps">
+      <article class="landing-step"><span class="landing-step-number">01</span><span class="landing-step-icon"><i data-lucide="user-round-plus" aria-hidden="true"></i></span><h3>Make it yours</h3><p>Create an account, verify your email, and add a name and photo to your profile.</p></article>
+      <article class="landing-step"><span class="landing-step-number">02</span><span class="landing-step-icon"><i data-lucide="search" aria-hidden="true"></i></span><h3>Find your people</h3><p>Discover someone by name or username, start a private chat, or create a group.</p></article>
+      <article class="landing-step"><span class="landing-step-number">03</span><span class="landing-step-icon"><i data-lucide="send" aria-hidden="true"></i></span><h3>Say the first hello</h3><p>Send a message, share a photo, or leave a voice note for a more personal touch.</p></article>
+    </div>
+  </section>
+  <section class="landing-story" aria-labelledby="story-title">
+    <div class="landing-story-image"><img src="{% static 'images/pexels-cottonbro-7342998.jpg' %}" alt="" loading="lazy"><span class="landing-story-badge"><i data-lucide="heart" aria-hidden="true"></i> MADE FOR REAL MOMENTS</span></div>
+    <div class="landing-story-copy"><span class="landing-section-kicker">A SPACE THAT FEELS LIKE YOURS</span><h2 id="story-title">The little things <span>add up.</span></h2><p>A photo from your day. A voice note on the way home. A message you’ve been meaning to send. ChatSphere gives those moments a place to happen.</p><ul><li><i data-lucide="check" aria-hidden="true"></i> Make a profile that feels like you</li><li><i data-lucide="check" aria-hidden="true"></i> Keep favourite conversations close</li><li><i data-lucide="check" aria-hidden="true"></i> Pick up where you left off</li></ul><a class="landing-story-link" href="{% url 'accounts:register' %}">Start your first conversation <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+  </section>
+  <section class="landing-faq" aria-labelledby="faq-title">
+    <div class="landing-faq-intro"><span class="landing-section-kicker">GOOD TO KNOW</span><h2 id="faq-title">A little more <span>about ChatSphere.</span></h2><p>Everything you need to get your first conversation going.</p></div>
+    <div class="landing-faq-list">
+      <details><summary>Can I chat with more than one person?<span aria-hidden="true">+</span></summary><p>Yes. Start a private conversation or create a group and choose its members.</p></details>
+      <details><summary>Can I send photos and voice messages?<span aria-hidden="true">+</span></summary><p>Yes. Share a photo or audio file, or record a voice message directly in a chat.</p></details>
+      <details><summary>How do scheduled messages work?<span aria-hidden="true">+</span></summary><p>Write a text message, choose a future date and time, and manage or cancel it from your scheduled messages.</p></details>
+      <details><summary>How do I sign in?<span aria-hidden="true">+</span></summary><p>Sign in with your username and password, or request a one-time code at your registered email address.</p></details>
+    </div>
+  </section>
+  <section class="landing-cta" aria-labelledby="cta-title"><div><span class="landing-section-kicker">YOUR NEXT HELLO STARTS HERE</span><h2 id="cta-title">Someone’s waiting to hear from you.</h2><p>Make an account and bring your people a little closer.</p></div><a class="button landing-start" href="{% url 'accounts:register' %}">Get started <i data-lucide="arrow-right" aria-hidden="true"></i></a><span class="landing-cta-spark" aria-hidden="true">✳</span></section>
+  <section class="landing-contact" id="contact" aria-labelledby="contact-title">
+    <div class="landing-contact-copy"><span class="landing-section-kicker">LET’S CONNECT</span><h2 id="contact-title">Have something <span>to share?</span></h2><p>Questions, ideas, or feedback about ChatSphere? We’d love to hear from you.</p></div>
+    <div class="landing-contact-card"><span class="landing-contact-icon"><i data-lucide="message-circle-heart" aria-hidden="true"></i></span><div><span class="landing-contact-label">BEHIND CHATSPHERE</span><h3>{% if contact_name %}Designed by {{ contact_name }}{% else %}Designed &amp; built with care.{% endif %}</h3><p>A little project about bringing people closer.</p></div><div class="landing-contact-links">{% if contact_email %}<a href="mailto:{{ contact_email }}"><i data-lucide="mail" aria-hidden="true"></i> Email <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>{% endif %}{% if contact_github_url %}<a class="landing-github-icon" href="{{ contact_github_url }}" target="_blank" rel="noopener noreferrer" aria-label="View ChatSphere on GitHub" title="View ChatSphere on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.42-4.04-1.42-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.72.08-.72 1.2.09 1.83 1.24 1.83 1.24 1.07 1.82 2.8 1.3 3.49.99.11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.66.25 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.6-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.09c0 .32.22.7.82.58A12 12 0 0 0 12 .3Z"/></svg></a>{% endif %}</div></div>
+  </section>
+  <footer class="landing-footer"><a class="auth-brand" href="{% url 'core:home' %}"><span class="auth-brand-icon"><i data-lucide="message-circle" aria-hidden="true"></i></span><span>ChatSphere<span class="auth-brand-dot">.</span></span></a><p>Your people. Your conversations.{% if contact_name %} <span>Designed by {{ contact_name }}.</span>{% endif %}</p><div class="landing-footer-links"><a href="#contact">Contact</a>{% if contact_github_url %}<a class="landing-github-icon" href="{{ contact_github_url }}" target="_blank" rel="noopener noreferrer" aria-label="View ChatSphere on GitHub" title="View ChatSphere on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.42-4.04-1.42-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.72.08-.72 1.2.09 1.83 1.24 1.83 1.24 1.07 1.82 2.8 1.3 3.49.99.11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.66.25 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.6-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.09c0 .32.22.7.82.58A12 12 0 0 0 12 .3Z"/></svg></a>{% endif %}<a href="{% url 'accounts:login' %}">Sign in <span aria-hidden="true">↗</span></a></div></footer>
+</main>
+{% endblock %}
