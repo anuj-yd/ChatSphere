@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block content %}
+<div class="chat-layout">
+  {% include 'includes/navbar.html' %}<div class="sidebar-shell"><div class="sidebar-panel" data-sidebar-panel>{% if calls_active %}{% include 'includes/calls_sidebar.html' %}{% elif scheduled_active %}{% include 'includes/scheduled_sidebar.html' %}{% else %}{% include 'includes/sidebar.html' %}{% endif %}</div><div class="sidebar-resizer" role="separator" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="550" aria-valuenow="310" tabindex="0"></div></div>
+  <main class="empty-main">
+    <div class="empty-icon"><i data-lucide="messages-square"></i></div>
+    <span class="eyebrow">YOUR SPACE TO CONNECT</span>
+    {% if active %}<h1>Pick up where you left off.</h1><p>Your conversations are waiting for you.</p><a
+      class="button"
+      href="{% url 'chat:conversation' active.id %}"
+      >Open your last conversation</a
+    >{% else %}
+    <h1>You're all caught up.</h1>
+    <p>Choose someone to start a conversation.</p>
+    <a class="button" href="{% url 'chat:discover' %}">Discover people</a>{% endif %}
+  </main>
+</div>
+{% endblock %}

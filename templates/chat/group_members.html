@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Group members · ChatSphere{% endblock %}
+{% block content %}
+<main class="page group-page">
+  <a class="profile-back" href="{% url 'chat:conversation' conversation.id %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to conversation</a>
+  <section class="group-card">
+    <div class="group-detail-heading">
+      <div class="group-detail-avatar">{% if conversation.icon %}<img class="avatar" src="{% url 'chat:group_icon' conversation.id %}" alt="{{ conversation.name }} group icon">{% else %}<span class="avatar initials" aria-hidden="true">{{ conversation.name|slice:':1'|upper }}</span>{% endif %}</div>
+      <div><span class="auth-eyebrow">GROUP DETAILS</span><h1>{{ conversation.name }}</h1><p class="group-intro">{{ memberships|length }} member{{ memberships|length|pluralize }} · You are {{ membership.get_role_display|lower }}</p></div>
+    </div>
+    <div class="group-description"><div><strong>About this group</strong><p>{{ conversation.description|default:'No description yet.'|linebreaksbr }}</p></div>{% if membership.role == 'OWNER' or membership.role == 'ADMIN' %}<a class="group-inline-link" href="{% url 'chat:group_details' conversation.id %}"><i data-lucide="pencil" aria-hidden="true"></i> Edit details</a>{% endif %}</div>
+    <div class="group-quick-actions">
+      <a href="{% url 'chat:group_search' conversation.id %}" data-chat-search><i data-lucide="search" aria-hidden="true"></i> Search messages</a>
+      <a href="{% url 'chat:group_export' conversation.id %}" download><i data-lucide="download" aria-hidden="true"></i> Export chat</a>
+      <a href="{% url 'chat:similar_group' conversation.id %}"><i data-lucide="users-round" aria-hidden="true"></i> Create similar group</a>
+      <button type="button" id="share-group" data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'chat:group_members' conversation.id %}"><i data-lucide="link" aria-hidden="true"></i> Copy group link</button>
+    </div>
+    <p class="group-hint" id="share-group-status" role="status" aria-live="polite"></p>
+    {% if membership.role == 'OWNER' or membership.role == 'ADMIN' %}
+    <form class="group-icon-form" method="post" action="{% url 'chat:update_group_icon' conversation.id %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div><strong>Group icon</strong><small>JPEG, PNG or WebP · up to 2 MB</small></div>
+      <label class="group-icon-picker">Choose image<input type="file" name="icon" accept="image/jpeg,image/png,image/webp" required></label>
+      <button type="submit">Update icon</button>
+      <small class="group-icon-filename" aria-live="polite"></small>
+    </form>
+    {% endif %}
+    <h2 class="group-section-title">People in this group</h2>
+    <label class="visually-hidden" for="group-member-search">Search group members</label><input type="search" id="group-member-search" placeholder="Search members...">
+    <div class="group-members-list">
+      {% for member in memberships %}
+      <div class="group-member-row">
+        {% include 'includes/avatar.html' with user_obj=member.user %}
+        <div class="group-member-name"><strong>{{ member.user.profile.display_name|default:member.user.username }}</strong><small>@{{ member.user.username }}{% if member.user == request.user %} · You{% endif %}{% if member.member_tag %} · {{ member.member_tag }}{% endif %}</small></div>
+        <span class="group-role">{{ member.get_role_display }}</span>
+        {% if membership.role == 'OWNER' and member.role != 'OWNER' %}
+        <form method="post" action="{% url 'chat:group_members' conversation.id %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ member.user.id }}"><input type="hidden" name="action" value="{% if member.role == 'ADMIN' %}demote{% else %}promote{% endif %}"><button class="group-small-button" type="submit">{% if member.role == 'ADMIN' %}Remove admin{% else %}Make admin{% endif %}</button></form>
+        {% endif %}
+        {% if member.role == 'MEMBER' and membership.role == 'ADMIN' or membership.role == 'OWNER' and member.role != 'OWNER' %}
+        <form method="post" action="{% url 'chat:group_members' conversation.id %}" data-confirm="Remove this person from the group?">{% csrf_token %}<input type="hidden" name="user_id" value="{{ member.user.id }}"><input type="hidden" name="action" value="remove"><button class="group-small-button group-remove" type="submit">Remove</button></form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <p id="group-member-empty" class="group-hint" hidden>No members match your search.</p>
+    <h2 class="group-section-title">Your member tag</h2>
+    <form class="group-add-form" method="post" action="{% url 'chat:group_tag' conversation.id %}">{% csrf_token %}<label class="visually-hidden" for="member-tag">Your member tag</label><input type="text" id="member-tag" name="tag" value="{{ membership.member_tag }}" maxlength="40" placeholder="Add a short tag"><button type="submit">Save tag</button></form>
+    {% if membership.role == 'OWNER' or membership.role == 'ADMIN' %}
+    <h2 class="group-section-title">Add a member</h2>
+    {% if available_users %}<form method="post" action="{% url 'chat:group_members' conversation.id %}" class="group-add-form">{% csrf_token %}<input type="hidden" name="action" value="add"><label class="visually-hidden" for="new-member">Choose a person</label><select id="new-member" name="user_id" required><option value="">Choose a person</option>{% for person in available_users %}<option value="{{ person.id }}">{{ person.profile.display_name|default:person.username }} (@{{ person.username }})</option>{% endfor %}</select><button type="submit">Add member</button></form>{% else %}<p class="group-hint">Everyone is already in this group.</p>{% endif %}
+    {% endif %}
+    <h2 class="group-section-title">Chat settings</h2>
+    <div class="group-settings">
+      <form method="post" action="{% url 'chat:group_favorite' conversation.id %}">{% csrf_token %}<span><strong>Favorites</strong><small>{% if membership.is_favorite %}This group appears first in your chat list.{% else %}Keep this group near the top of your chats.{% endif %}</small></span><button type="submit">{% if membership.is_favorite %}Remove favorite{% else %}Add favorite{% endif %}</button></form>
+      <form method="post" action="{% url 'chat:group_restricted' conversation.id %}">{% csrf_token %}<span><strong>Restricted chat</strong><small>{% if conversation.restricted %}Only admins can send messages.{% else %}All members can send messages.{% endif %}</small></span>{% if membership.role == 'OWNER' or membership.role == 'ADMIN' %}<button type="submit">Turn {% if conversation.restricted %}off{% else %}on{% endif %}</button>{% else %}<span>{{ conversation.restricted|yesno:'On,Off' }}</span>{% endif %}</form>
+      <form method="post" action="{% url 'chat:group_clear' conversation.id %}" data-confirm="Clear all current messages from your view? Other members will still see them.">{% csrf_token %}<span><strong>Clear chat for me</strong><small>This hides existing messages only from you.</small></span><button class="group-remove" type="submit">Clear chat</button></form>
+    </div>
+    {% if membership.role != 'OWNER' %}<form method="post" action="{% url 'chat:leave_group' conversation.id %}" class="group-leave" data-confirm="Leave this group?"><span></span>{% csrf_token %}<button class="group-remove" type="submit">Leave group</button></form>{% endif %}
+  </section>
+</main>
+{% endblock %}

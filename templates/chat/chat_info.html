@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Chat info · ChatSphere{% endblock %}
+{% block content %}
+<main class="page group-page chat-info-page">
+  <a class="profile-back" href="{% url 'chat:conversation' conversation.id %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to conversation</a>
+  <section class="group-card">
+    <div class="chat-info-person">
+      {% include 'includes/avatar.html' with user_obj=other %}
+      <h1>{{ other.profile.display_name|default:other.username }}</h1>
+      <p>@{{ other.username }}</p>
+      {% if other.profile.bio %}<p class="chat-info-bio">{{ other.profile.bio|linebreaksbr }}</p>{% endif %}
+    </div>
+    <div class="group-quick-actions chat-info-actions">
+      <a href="{% url 'chat:chat_search' conversation.id %}" data-chat-search><i data-lucide="search" aria-hidden="true"></i> Search messages</a>
+      <a href="{% url 'chat:chat_export' conversation.id %}" download><i data-lucide="download" aria-hidden="true"></i> Export chat</a>
+      <a href="{% url 'chat:user_profile' other.username %}"><i data-lucide="user-round" aria-hidden="true"></i> View profile</a>
+    </div>
+    <section class="chat-info-section" aria-labelledby="shared-media-heading">
+      <h2 id="shared-media-heading">Recent shared photos</h2>
+      {% if media %}<div class="chat-info-media">{% for message in media %}<a href="{% url 'chat:attachment' message.id %}" target="_blank" rel="noopener"><img src="{% url 'chat:attachment' message.id %}" alt="Shared photo from {{ message.created_at|date:'M j, Y' }}" loading="lazy"></a>{% endfor %}</div>{% else %}<p class="group-hint">No shared photos yet.</p>{% endif %}
+    </section>
+    <section class="chat-info-section" aria-labelledby="common-groups-heading">
+      <h2 id="common-groups-heading">Groups in common</h2>
+      {% for group in shared_groups %}<a class="chat-info-group" href="{% url 'chat:conversation' group.id %}">{% if group.icon %}<img class="avatar" src="{% url 'chat:group_icon' group.id %}" alt="">{% else %}<span class="avatar initials" aria-hidden="true">{{ group.name|slice:':1'|upper }}</span>{% endif %}<span>{{ group.name }}</span><i data-lucide="chevron-right" aria-hidden="true"></i></a>{% empty %}<p class="group-hint">No groups in common yet.</p>{% endfor %}
+    </section>
+    <section class="chat-info-section" aria-labelledby="chat-settings-heading">
+      <h2 id="chat-settings-heading">Chat settings</h2>
+      <div class="group-settings">
+        <form method="post" action="{% url 'chat:chat_favorite' conversation.id %}">{% csrf_token %}<span><strong>Favorites</strong><small>{% if membership.is_favorite %}This chat is in your favorites.{% else %}Keep this chat near the top of your list.{% endif %}</small></span><button type="submit">{% if membership.is_favorite %}Remove favorite{% else %}Add favorite{% endif %}</button></form>
+        <form method="post" action="{% url 'chat:chat_clear' conversation.id %}" data-confirm="Clear all current messages from your view? The other person will still see them.">{% csrf_token %}<span><strong>Clear chat for me</strong><small>This hides existing messages only from you.</small></span><button class="group-remove" type="submit">Clear chat</button></form>
+      </div>
+    </section>
+  </section>
+</main>
+{% endblock %}

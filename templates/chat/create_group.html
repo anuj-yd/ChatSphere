@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Create a group · ChatSphere{% endblock %}
+{% block content %}
+<main class="page group-page">
+  <a class="profile-back" href="{% url 'chat:dashboard' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to chats</a>
+  <section class="group-card">
+    <span class="auth-eyebrow">BETTER TOGETHER</span>
+    <h1>Create a group</h1>
+    <p class="group-intro">Bring your people together in one conversation.</p>
+    <form method="post" class="group-form">
+      {% csrf_token %}{{ form.non_field_errors }}
+      <div class="group-field"><label for="{{ form.name.id_for_label }}">Group name</label>{{ form.name }}{{ form.name.errors }}<small>Pick a name everyone will recognize.</small></div>
+      <fieldset class="group-field"><legend>Choose members <span>Optional</span></legend><p class="group-hint">Select the people you'd like to include.</p>{{ form.members.errors }}
+        <div class="group-choices">{% for choice in form.members %}<label class="group-choice">{{ choice.tag }}<span class="group-choice-avatar">{{ choice.choice_label|slice:':1'|upper }}</span><span>{{ choice.choice_label }}</span></label>{% empty %}<p class="group-hint">No other people are available yet.</p>{% endfor %}</div>
+      </fieldset>
+      <div class="group-form-actions"><a class="button group-cancel" href="{% url 'chat:dashboard' %}">Cancel</a><button class="button group-create" type="submit"><i data-lucide="users-round" aria-hidden="true"></i> Create group</button></div>
+    </form>
+  </section>
+</main>
+{% endblock %}

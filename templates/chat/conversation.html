@@ -1,0 +1,76 @@
+{% extends 'base.html' %}{% load static %}{% block extra_head %}
+<script defer src="{% static 'js/audio-player.js' %}"></script>
+<script defer src="{% static 'js/chat-info.js' %}?v=2"></script>
+<script defer src="{% static 'js/chat.js' %}?v=8"></script>
+{% endblock %}{% block content %}
+<div class="chat-layout" data-conversation="{{ conversation.id }}" data-group="{% if conversation.conversation_type == 'GROUP' %}true{% else %}false{% endif %}" data-can-send="{% if can_send %}true{% else %}false{% endif %}">
+  {% include 'includes/navbar.html' %}
+  <div class="sidebar-shell"><div class="sidebar-panel" data-sidebar-panel>{% include 'includes/sidebar.html' %}</div><div class="sidebar-resizer" role="separator" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="550" aria-valuenow="310" tabindex="0"></div></div>
+  <main class="conversation">
+    <header>
+      <a class="mobile-back" href="{% url 'chat:dashboard' %}">←</a>
+      <a class="chat-info-avatar" href="{% url 'chat:chat_info' conversation.id %}" aria-label="View chat information" aria-controls="chat-info-panel" aria-expanded="false" title="View chat information">{% if conversation.conversation_type == 'GROUP' %}{% if conversation.icon %}<img class="avatar conversation-group-avatar" src="{% url 'chat:group_icon' conversation.id %}" alt="">{% else %}<span class="avatar initials conversation-group-avatar" aria-hidden="true">{{ conversation.name|slice:':1'|upper }}</span>{% endif %}{% else %}{% for member in conversation.memberships.all %}{% if member.user != request.user %}{% include 'includes/avatar.html' with user_obj=member.user %}{% endif %}{% endfor %}{% endif %}</a>
+      <div>
+        <h1>
+          {% if conversation.name %}{{ conversation.name }}{% else %}{% for member in conversation.memberships.all %}{% if member.user != request.user %}{{ member.user.profile.display_name|default:member.user.username }}{% endif %}{% endfor %}{% endif %}
+        </h1>
+        <small
+          >{% if conversation.conversation_type == 'GROUP' %}{{ conversation.memberships.count }} members{% else %}Connect naturally{% endif %}</small
+        >
+      </div>
+      <div class="call-header-actions">{% if conversation.conversation_type == 'PRIVATE' %}<button type="button" data-call-start="video" aria-label="Start video call" title="Start video call"><i data-lucide="video"></i></button><button type="button" data-call-start="audio" aria-label="Start voice call" title="Start voice call"><i data-lucide="phone"></i></button>{% endif %}<a href="{% url 'chat:chat_search' conversation.id %}" class="chat-search-trigger" aria-label="Search messages" aria-controls="chat-info-panel" aria-expanded="false" title="Search messages"><i data-lucide="search"></i></a></div>
+      {% if conversation.conversation_type == 'GROUP' %}<a class="group-members-link" href="{% url 'chat:group_members' conversation.id %}" aria-label="View group members" title="View group members"><i data-lucide="users-round"></i><span>Members</span></a>{% endif %}
+    </header>
+    <button type="button" id="pinned-banner" class="pinned-banner" {% if not pinned_message %}hidden{% else %}data-message-id="{{ pinned_message.id }}"{% endif %}><i data-lucide="pin" aria-hidden="true"></i><span><strong>Pinned message</strong><span id="pinned-text">{% if pinned_message %}{{ pinned_message.content|default:'Attachment'|truncatechars:100 }}{% endif %}</span></span></button>
+    <section class="messages" id="message-list">
+      {% for message in chat_messages %}{% include 'includes/message_bubble.html' %}{% empty %}
+      <div class="empty" id="empty-state">No messages yet. Say hello!</div>
+      {% endfor %}
+    </section>
+    <div id="voice-status" class="voice-status" hidden><span id="voice-label" role="status" aria-live="polite"></span><audio id="voice-preview" controls hidden></audio><button type="button" id="voice-stop" hidden>Stop</button><button type="button" id="voice-discard">Discard</button></div>
+    <div id="reply-preview" class="reply-preview" hidden><span><strong id="reply-preview-sender"></strong><span id="reply-preview-text"></span></span><button type="button" id="cancel-reply" aria-label="Cancel reply"><i data-lucide="x"></i></button></div>
+    <form
+      class="composer"
+      id="message-form"
+      action="{% url 'chat:send_api' conversation.id %}"
+      method="post"
+      enctype="multipart/form-data"
+    >
+      {% csrf_token %}<label class="attach-button" title="Attach a photo or audio file"><i data-lucide="paperclip"></i><span class="visually-hidden">Attach a photo or audio file</span><input type="file" name="attachment" accept=".jpg,.jpeg,.png,.webp,.mp3,.wav,.ogg,.m4a,.webm" id="attachment-input"></label>{{ message_form.content }}<button type="button" class="schedule-button" id="schedule-message" data-url="{% url 'chat:schedule_message' conversation.id %}" aria-label="Schedule message" title="Schedule a text message"><i data-lucide="calendar-clock"></i></button><button type="button" class="voice-button" id="voice-record" aria-label="Record voice message" title="Record voice message"><i data-lucide="mic"></i></button><button
+        class="icon-button"
+        id="send-message"
+        aria-label="Send"
+      >
+        <i data-lucide="send"></i>
+      </button>
+    </form>
+    <div id="attachment-status" class="attachment-status" aria-live="polite" hidden><span id="attachment-name"></span><button type="button" id="remove-attachment">Remove</button></div>
+    {% if not can_send %}<p class="group-posting-notice">Only group admins can send messages in this group.</p>{% endif %}
+    <p class="network-status" id="network-status" role="status" aria-live="polite"></p>
+  </main>
+  <aside id="chat-info-panel" class="chat-info-panel" aria-labelledby="chat-info-title" hidden>
+    <div class="chat-info-panel-header"><h2 id="chat-info-title">Chat info</h2><button type="button" id="chat-info-close" aria-label="Close chat information"><i data-lucide="x" aria-hidden="true"></i></button></div>
+    <div id="chat-info-content" class="chat-info-panel-content"></div>
+  </aside>
+</div>
+<dialog id="schedule-dialog" class="schedule-dialog" aria-labelledby="schedule-title">
+  <form id="schedule-form">
+    <h2 id="schedule-title">Schedule message</h2>
+    <p>Choose when to send this text message. The time uses your device’s time zone.</p>
+    <label for="schedule-time">Date and time</label>
+    <input type="datetime-local" id="schedule-time" required>
+    <p class="schedule-error" role="alert"></p>
+    <div class="schedule-actions"><button type="button" id="schedule-cancel">Cancel</button><button type="submit">Schedule</button></div>
+  </form>
+</dialog>
+<dialog id="delete-dialog" class="delete-dialog" aria-labelledby="delete-title">
+  <h2 id="delete-title">Delete message?</h2>
+  <p>Choose who should no longer see this message.</p>
+  <p class="delete-error" role="alert"></p>
+  <div class="delete-actions">
+    <button type="button" data-delete-scope="me">Delete for me</button>
+    <button type="button" data-delete-scope="everyone">Delete for everyone</button>
+    <button type="button" data-delete-cancel>Cancel</button>
+  </div>
+</dialog>
+{% endblock %}
