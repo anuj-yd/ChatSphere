@@ -701,6 +701,11 @@ html[data-theme="dark"] .landing-art-received, html[data-theme="dark"] .landing-
 html[data-theme="dark"] .landing-art-composer span { color: #f3f5f7; }
 html[data-theme="dark"] .landing-art-sent { background: #5d92c7; color: #101b25; }
 .landing-nav-actions { display: flex; align-items: center; gap: clamp(14px, 3vw, 42px); }
+.landing-brand-icon { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; }
+.landing-brand-icon img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.landing-nav-actions { gap: 4px; padding: 4px 8px; border-radius: 12px; background: rgba(20, 25, 27, .88); }
+.landing-nav-actions .landing-nav-link { color: #fffdf7; }
+.landing-nav-actions .landing-nav-link:hover, .landing-nav-actions .landing-nav-link:focus-visible { color: #fff; background: rgba(255, 255, 255, .16); border-radius: 8px; }
 .landing-features, .landing-story { padding: clamp(38px, 4vw, 60px) 0; }
 .landing-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 38px; }
 .landing-section-kicker { display: inline-block; color: var(--text); font-size: 11px; font-weight: 900; letter-spacing: .13em; }
