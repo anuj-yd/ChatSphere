@@ -1,0 +1,15 @@
+[Unit]
+Description=ChatSphere scheduled-message worker
+After=network.target
+
+[Service]
+User=chatsphere
+Group=chatsphere
+WorkingDirectory=/opt/chatsphere
+EnvironmentFile=/etc/chatsphere/chatsphere.env
+ExecStart=/opt/chatsphere/.venv/bin/python manage.py run_scheduled_messages
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -46,3 +46,19 @@ The worker polls every 10 seconds by default. It must stay running for automatic
 ## Before opening access
 
 Verify `check --deploy`, tests, HTTPS and CSRF, SMTP delivery and OTP expiry, static assets including the landing video, avatar uploads, private attachment authorization, chat and call flows, and scheduled delivery with the sender offline. Verify database and upload backups and restore them in a test environment. The current app uses SQLite, local file storage and browser polling, and has not been load-tested for a large or multi-server deployment.
+
+## Prepared server templates and backups
+
+The `deploy/` directory contains examples for the Nginx site, rate-limit zones, web and worker services, and a daily local backup service and timer. They are templates, not installed configuration. Replace the domain, service account and paths with your server's values before use. The examples assume an Ubuntu-style `proxy_params` file, Gunicorn on `127.0.0.1:8000`, and a single server. Put the rate-limit zones in Nginx's `http` context, install the site configuration, run `sudo nginx -t`, then reload only if validation succeeds. The HTTP site is a starting point for certificate provisioning; configure HTTPS with Certbot before allowing logins. Behind a CDN or load balancer, configure trusted client-IP handling before relying on per-IP limits. Test and tune limits for shared networks; app-level OTP attempt limits and a broader abuse-prevention strategy remain important.
+
+Create `/etc/chatsphere/chatsphere.env` as a root-owned, restricted-permission systemd `EnvironmentFile` containing the production settings; values containing spaces must be quoted in systemd syntax. Both services use the same file and must have access to the persistent data directory. Never commit real secrets or post them in chat. Install and enable the service examples only after reviewing the paths, ownership, permissions, SMTP, and HTTPS setup.
+
+To create a local SQLite and upload backup, make an existing protected destination outside `CHATSPHERE_DATA_DIR` and run:
+
+```sh
+python manage.py backup_chatsphere --destination /path/to/private-backups
+```
+
+The command creates a new restricted directory containing a gzip archive with a consistent SQLite snapshot and any `media/` and `private_uploads/` directories. It does not overwrite or delete old backups. The database and uploaded files are collected at different moments; for a fully coordinated snapshot, temporarily pause writes or use storage snapshots. Archive permissions reduce local exposure, but the archive is **not encrypted** and remains on the same machine. Encrypt and copy it to independent storage, arrange regular execution and retention, monitor failures, and periodically test restoring into a separate environment before relying on the backups.
+
+The optional `chatsphere-backup.service.example` and `chatsphere-backup.timer.example` can run the command daily after their paths are reviewed and installed under those names without `.example`. Create the destination first with permissions for the service account. Enable the timer with `systemctl enable --now chatsphere-backup.timer`, check the timer and service logs, and arrange encrypted off-server copies and retention separately. The timer does not delete old backups or send them off-server.

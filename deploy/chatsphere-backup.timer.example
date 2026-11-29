@@ -1,0 +1,11 @@
+[Unit]
+Description=Run ChatSphere backup daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=5m
+Unit=chatsphere-backup.service
+
+[Install]
+WantedBy=timers.target

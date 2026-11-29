@@ -7,6 +7,13 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from PIL import Image
 import json
+import sqlite3
+import tarfile
+from pathlib import Path
+from django.conf import settings
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.test import override_settings
 from datetime import timedelta
 from django.utils import timezone
 from .models import Conversation, ConversationMember, Message, MessageReaction, CallSession, ScheduledMessage
@@ -21,6 +28,33 @@ class ChatTests(TestCase):
         self.bob = User.objects.create_user("bob", password="SecurePass123!")
         self.eve = User.objects.create_user("eve", password="SecurePass123!")
         self.client.force_login(self.alice)
+
+    def test_backup_contains_database_and_uploads_without_overwriting(self):
+        with TemporaryDirectory() as root:
+            root_path = Path(root)
+            data = root_path / "data"
+            data.mkdir()
+            output = root_path / "backups"
+            output.mkdir()
+            (data / "media").mkdir()
+            (data / "private_uploads").mkdir()
+            (data / "media" / "avatar.txt").write_text("avatar")
+            (data / "private_uploads" / "upload.txt").write_text("private")
+            database = data / "db.sqlite3"
+            with sqlite3.connect(database) as connection:
+                connection.execute("CREATE TABLE sample (value TEXT)")
+                connection.execute("INSERT INTO sample VALUES ('hello')")
+            with override_settings(DATA_DIR=data), patch.dict(settings.DATABASES["default"], {"NAME": str(database)}):
+                call_command("backup_chatsphere", destination=str(output))
+                call_command("backup_chatsphere", destination=str(output))
+                with self.assertRaises(CommandError):
+                    call_command("backup_chatsphere", destination=str(data))
+            archives = list(output.glob("*/chatsphere.tar.gz"))
+            self.assertEqual(len(archives), 2)
+            with tarfile.open(archives[0], "r:gz") as bundle:
+                self.assertIn("db.sqlite3", bundle.getnames())
+                self.assertEqual(bundle.extractfile("private_uploads/upload.txt").read(), b"private")
+                self.assertEqual(bundle.extractfile("media/avatar.txt").read(), b"avatar")
 
     def test_schedule_delivers_once_and_is_private(self):
         convo, _ = get_or_create_private_conversation(self.alice, self.bob)

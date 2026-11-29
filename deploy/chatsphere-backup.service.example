@@ -1,0 +1,11 @@
+[Unit]
+Description=Create a local ChatSphere backup
+After=network.target
+
+[Service]
+Type=oneshot
+User=chatsphere
+Group=chatsphere
+WorkingDirectory=/opt/chatsphere
+EnvironmentFile=/etc/chatsphere/chatsphere.env
+ExecStart=/opt/chatsphere/.venv/bin/python manage.py backup_chatsphere --destination /var/backups/chatsphere

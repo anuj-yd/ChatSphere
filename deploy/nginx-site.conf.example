@@ -1,0 +1,41 @@
+# Replace chat.example.com and verify paths before installing as an nginx site.
+# Requires nginx-rate-limits.conf in the http context.
+# Start as HTTP for certificate provisioning; use Certbot to enable HTTPS.
+server {
+    listen 80;
+    server_name chat.example.com;
+    client_max_body_size 12m;
+
+    location /static/ {
+        alias /var/www/chatsphere-static/;
+    }
+
+    # Public avatars only. Never expose /var/lib/chatsphere/private_uploads/.
+    location /media/ {
+        alias /var/lib/chatsphere/media/;
+        autoindex off;
+    }
+
+    # The live username checker is more frequent than authentication attempts.
+    location = /accounts/register/username-availability/ {
+        limit_req zone=chatsphere_username burst=10 nodelay;
+        limit_req_status 429;
+        include proxy_params;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:8000;
+    }
+
+    location ~ ^/(accounts/(login/|register/|otp/)|admin/login/) {
+        limit_req zone=chatsphere_auth burst=10 nodelay;
+        limit_req_status 429;
+        include proxy_params;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:8000;
+    }
+
+    location / {
+        include proxy_params;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:8000;
+    }
+}
