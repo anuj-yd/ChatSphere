@@ -1,0 +1,13 @@
+:root {
+  --ui-background: #f0e4d4; --ui-cream: #f5f1e8; --ui-cream-shadow: #c7c1b5;
+  --ui-dark: #4d4c4a; --ui-blue: #5c99e2; --ui-blue-light: #8cb9e8; --ui-blue-shadow: #3b76c0;
+  --ui-green: #61c470; --ui-green-shadow: #45a253; --ui-red: #e65e5e; --ui-red-shadow: #c14242;
+  --ui-orange: #f9a86d; --ui-orange-shadow: #f48a58; --ui-yellow: #f4cf75; --ui-yellow-shadow: #d4aa50;
+  --ui-secondary: #d8d2c6; --ui-secondary-shadow: #b3ac9f; --ui-white: #fffdf7;
+  --border-thin: 2px; --border-normal: 3px; --border-thick: 4px;
+  --radius-small: 10px; --radius-medium: 16px; --radius-large: 24px;
+  --shadow-small: 3px 3px 0 var(--ui-dark); --shadow-medium: 5px 5px 0 var(--ui-dark); --shadow-large: 8px 8px 0 var(--ui-dark);
+  --button-press-depth: 3px; --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --page: var(--ui-background); --surface: var(--ui-cream); --text: #353432; --line: var(--ui-dark); --muted: #595754;
+}
+html[data-theme="dark"] { --page: #282725; --surface: #393734; --text: #fffdf7; --line: #d8d2c6; --muted: #e0d9cd; --ui-dark: #d8d2c6; --ui-secondary: #55514c; --ui-white: #48443f; }
