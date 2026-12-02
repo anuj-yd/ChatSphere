@@ -57,7 +57,7 @@ DATA_DIR = Path(os.getenv("CHATSPHERE_DATA_DIR", str(BASE_DIR))).resolve()
 DATABASES = {
     "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": DATA_DIR / "db.sqlite3", "OPTIONS": {"timeout": 20}}
 }
-if database_url := os.getenv("DATABASE_URL"):
+if database_url := config("DATABASE_URL", default=""):
     import dj_database_url
 
     DATABASES["default"] = dj_database_url.parse(database_url)

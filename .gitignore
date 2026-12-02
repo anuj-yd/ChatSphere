@@ -12,3 +12,5 @@ staticfiles/
 *.sqlite3-shm
 media/avatars/*
 !media/avatars/.gitkeep
+.neon
+node_modules/
